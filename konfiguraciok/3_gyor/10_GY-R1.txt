@@ -1,0 +1,162 @@
+enable
+configure terminal
+hostname GY-R1
+no ip domain-lookup
+ip domain-name boxflow.local
+username admin privilege 15 secret BoxFlow!Adm
+username ISP password BoxFlowChap26
+service password-encryption
+banner motd #Csak jogosult felhasznaloknak! - BoxFlow Kft.#
+ipv6 unicast-routing
+!
+interface Serial0/0/0
+ description Internet - ISP (PPP CHAP elofizetoi vonal)
+ ip address 198.51.100.6 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ ip nat outside
+ no shutdown
+interface GigabitEthernet0/1
+ description Trunk -> GY-SW1
+ no shutdown
+interface GigabitEthernet0/1.10
+ description RAKTAR
+ encapsulation dot1Q 10
+ ip address 10.2.10.2 255.255.255.0
+ ip nat inside
+ standby version 2
+ standby 10 ip 10.2.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ipv6 address 2001:DB8:B0F:210::2/64
+ ipv6 ospf 1 area 0
+interface GigabitEthernet0/1.20
+ description IRODA
+ encapsulation dot1Q 20
+ ip address 10.2.20.2 255.255.255.0
+ ip nat inside
+ standby version 2
+ standby 20 ip 10.2.20.1
+ standby 20 priority 110
+ standby 20 preempt
+ ipv6 address 2001:DB8:B0F:220::2/64
+ ipv6 ospf 1 area 0
+interface GigabitEthernet0/1.30
+ description WIFI - raktari terminalok
+ encapsulation dot1Q 30
+ ip address 10.2.30.2 255.255.255.0
+ ip nat inside
+ ip access-group WIFI-IN in
+ standby version 2
+ standby 30 ip 10.2.30.1
+ standby 30 priority 90
+ standby 30 preempt
+ ipv6 address 2001:DB8:B0F:230::2/64
+ ipv6 ospf 1 area 0
+interface GigabitEthernet0/1.99
+ description MGMT
+ encapsulation dot1Q 99
+ ip address 10.2.99.2 255.255.255.0
+ ip nat inside
+ standby version 2
+ standby 99 ip 10.2.99.1
+ standby 99 priority 90
+ standby 99 preempt
+interface GigabitEthernet0/1.999
+ encapsulation dot1Q 999 native
+exit
+!
+ip route 0.0.0.0 0.0.0.0 198.51.100.5
+ip route 10.1.0.0 255.255.0.0 198.51.100.5
+ip route 10.3.0.0 255.255.0.0 198.51.100.5
+router ospf 1
+ router-id 2.2.2.1
+ passive-interface default
+ no passive-interface GigabitEthernet0/1.99
+ network 10.2.0.0 0.0.255.255 area 0
+ redistribute static subnets
+exit
+ipv6 router ospf 1
+ router-id 2.2.2.1
+exit
+!
+ip access-list extended NAT-INTERNET
+ deny ip 10.2.0.0 0.0.255.255 10.0.0.0 0.255.255.255
+ permit ip 10.2.0.0 0.0.255.255 any
+exit
+ip nat inside source list NAT-INTERNET interface Serial0/0/0 overload
+!
+ip dhcp excluded-address 10.2.10.1 10.2.10.99
+ip dhcp excluded-address 10.2.10.200 10.2.10.254
+ip dhcp excluded-address 10.2.20.1 10.2.20.99
+ip dhcp excluded-address 10.2.20.200 10.2.20.254
+ip dhcp excluded-address 10.2.30.1 10.2.30.99
+ip dhcp excluded-address 10.2.30.200 10.2.30.254
+ip dhcp pool GY-RAKTAR
+ network 10.2.10.0 255.255.255.0
+ default-router 10.2.10.1
+ dns-server 10.1.100.10
+ip dhcp pool GY-IRODA
+ network 10.2.20.0 255.255.255.0
+ default-router 10.2.20.1
+ dns-server 10.1.100.10
+!
+ip access-list extended WIFI-IN
+ permit udp any any eq bootps
+ permit udp any any eq bootpc
+ permit udp any host 224.0.0.102 eq 1985
+ permit udp 10.2.30.0 0.0.0.255 host 10.1.100.10 eq domain
+ permit tcp 10.2.30.0 0.0.0.255 host 10.1.100.20 eq www
+ permit tcp 10.2.30.0 0.0.0.255 host 10.1.100.20 eq 443
+ permit icmp 10.2.30.0 0.0.0.255 host 10.2.30.1
+ deny ip any any
+exit
+!
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha
+ authentication pre-share
+ group 5
+ lifetime 86400
+exit
+crypto isakmp key BoxFlowVPN2026 address 203.0.113.2
+crypto isakmp key BoxFlowVPN2026 address 192.0.2.2
+crypto ipsec transform-set BF-TS esp-aes 256 esp-sha-hmac
+crypto ipsec security-association lifetime seconds 86400
+ip access-list extended VPN-KOZPONT
+ permit ip 10.2.0.0 0.0.255.255 10.1.0.0 0.0.255.255
+exit
+ip access-list extended VPN-CSEPEL
+ permit ip 10.2.0.0 0.0.255.255 10.3.0.0 0.0.255.255
+exit
+crypto map VPN-MAP 10 ipsec-isakmp
+ set peer 203.0.113.2
+ set transform-set BF-TS
+ match address VPN-KOZPONT
+exit
+crypto map VPN-MAP 20 ipsec-isakmp
+ set peer 192.0.2.2
+ set transform-set BF-TS
+ match address VPN-CSEPEL
+exit
+interface Serial0/0/0
+ crypto map VPN-MAP
+exit
+!
+ip access-list standard SSH-ADMIN
+ permit 10.1.30.0 0.0.0.255
+ permit 10.2.99.0 0.0.0.255
+exit
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line console 0
+ logging synchronous
+ login local
+line vty 0 4
+ access-class SSH-ADMIN in
+ transport input ssh
+ login local
+exit
+enable secret BoxFlow!Ena
+end
+write memory

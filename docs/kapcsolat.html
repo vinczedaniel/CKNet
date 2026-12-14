@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapcsolat – BoxFlow</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="fejlec">
+  <div class="keret fejlec-sor">
+    <a class="logo" href="index.html">BoxFlow</a>
+    <nav aria-label="Fő menü">
+              <a href="index.html">Főoldal</a>
+              <a href="kovetes.html">Csomagkövetés</a>
+              <a href="szolgaltatasok.html">Szolgáltatások</a>
+              <a href="arak.html">Árak</a>
+              <a href="telephelyek.html">Telephelyek</a>
+              <a href="kapcsolat.html" aria-current="page">Kapcsolat</a>
+          </nav>
+  </div>
+</header>
+<main class="keret">
+
+<h1>Kapcsolat</h1>
+
+<div class="ketto">
+  <section>
+    <p class="bevezeto">Ha elveszett vagy sérült a csomag, írja meg a csomagszámot is,
+       így gyorsabban utánanézünk. Egy munkanapon belül válaszolunk.</p>
+    <dl class="adatok egyoszlop">
+      <div><dt>Telefon</dt><dd><a href="tel:+3615550140">+36 1 555 0140</a><br>hétköznap 8 és 18 óra között</dd></div>
+      <div><dt>E-mail</dt><dd><a href="mailto:ugyfelszolgalat@boxflow.hu">ugyfelszolgalat@boxflow.hu</a></dd></div>
+      <div><dt>Céges ajánlat</dt><dd><a href="mailto:ertekesites@boxflow.hu">ertekesites@boxflow.hu</a></dd></div>
+    </dl>
+  </section>
+
+  <section>
+                <form class="urlap" method="post" action="mailto:ugyfelszolgalat@boxflow.hu" enctype="text/plain">
+        <label>Név
+          <input name="nev" value="" autocomplete="name" required>
+                  </label>
+        <label>E-mail
+          <input name="email" type="email" value="" autocomplete="email" required>
+                  </label>
+        <label>Csomagszám <span class="halvany">(ha van)</span>
+          <input name="csomagkod" value="" class="kod-kicsi" placeholder="BF-2026-000123">
+        </label>
+        <label>Üzenet
+          <textarea name="uzenet" rows="6" required></textarea>
+                  </label>
+        <button type="submit">Üzenet küldése</button>
+      </form>
+      </section>
+</div>
+
+</main>
+<footer class="lablec">
+  <div class="keret lablec-sor">
+    <p><strong>BoxFlow Logisztikai és Csomagszállító Kft.</strong><br>
+       1138 Budapest, Váci út 141.</p>
+    <p>Ügyfélszolgálat: <a href="tel:+3615550140">+36 1 555 0140</a><br>
+       <a href="mailto:ugyfelszolgalat@boxflow.hu">ugyfelszolgalat@boxflow.hu</a></p>
+  </div>
+</footer>
+</body>
+</html>

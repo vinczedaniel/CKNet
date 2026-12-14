@@ -1,0 +1,44 @@
+enable
+configure terminal
+hostname BP-FW
+!
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 10.1.254.2 255.255.255.252
+ no shutdown
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 10.1.250.6 255.255.255.248
+ no shutdown
+interface GigabitEthernet1/3
+ nameif mls2link
+ security-level 100
+ ip address 10.1.251.6 255.255.255.248
+ no shutdown
+exit
+route outside 0.0.0.0 0.0.0.0 10.1.254.1
+route inside 10.1.0.0 255.255.0.0 10.1.250.1
+route mls2link 10.1.30.0 255.255.255.0 10.1.251.3
+route mls2link 10.1.100.0 255.255.255.0 10.1.251.3
+route outside 10.2.0.0 255.255.0.0 10.1.254.1
+route outside 10.3.0.0 255.255.0.0 10.1.254.1
+route mls2link 10.0.0.0 255.0.0.0 10.1.251.3
+!
+access-list OUTSIDE-IN extended permit tcp any host 10.1.100.20 eq 443
+access-list OUTSIDE-IN extended permit ip 10.2.0.0 255.255.0.0 10.1.0.0 255.255.0.0
+access-list OUTSIDE-IN extended permit ip 10.3.0.0 255.255.0.0 10.1.0.0 255.255.0.0
+access-list OUTSIDE-IN extended permit icmp any any echo-reply
+access-list OUTSIDE-IN extended permit icmp any any unreachable
+access-group OUTSIDE-IN in interface outside
+!
+policy-map global_policy
+ class inspection_default
+  inspect icmp
+  inspect http
+exit
+exit
+enable password BoxFlow!Ena
+end
+write memory

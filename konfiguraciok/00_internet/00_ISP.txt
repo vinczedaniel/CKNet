@@ -1,0 +1,45 @@
+enable
+configure terminal
+hostname ISP
+no ip domain-lookup
+username GY-R1 password BoxFlowChap26
+!
+interface GigabitEthernet0/0
+ description Nem hasznalt
+ no ip address
+ shutdown
+interface Serial0/1/0
+ description Budapest - BP-R1 (HDLC, DCE)
+ ip address 203.0.113.1 255.255.255.252
+ clock rate 2000000
+ no shutdown
+interface GigabitEthernet0/1
+ description Publikus DNS szerver (8.8.8.8)
+ ip address 8.8.8.1 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/2
+ description Nem hasznalt
+ no ip address
+ shutdown
+interface Serial0/1/1
+ description Gyor - GY-R2 (HDLC, DCE)
+ ip address 198.51.100.1 255.255.255.252
+ clock rate 2000000
+ no shutdown
+interface Serial0/0/0
+ description Budapest-Csepel - CS-R1 (HDLC)
+ ip address 192.0.2.1 255.255.255.252
+ clock rate 2000000
+ no shutdown
+interface Serial0/0/1
+ description Gyor - GY-R1 (PPP CHAP)
+ ip address 198.51.100.5 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ clock rate 2000000
+ no shutdown
+exit
+ip route 203.0.113.8 255.255.255.248 203.0.113.2
+end
+write memory
+!

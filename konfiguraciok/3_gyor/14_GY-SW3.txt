@@ -1,0 +1,81 @@
+enable
+configure terminal
+hostname GY-SW3
+no ip domain-lookup
+ip domain-name boxflow.local
+enable secret BoxFlow!Ena
+username admin privilege 15 secret BoxFlow!Adm
+service password-encryption
+banner motd #Csak jogosult felhasznaloknak! - BoxFlow Kft.#
+!
+vlan 10
+ name RAKTAR
+vlan 20
+ name IRODA
+vlan 30
+ name WIFI
+vlan 99
+ name MGMT
+vlan 999
+ name NATIV
+!
+spanning-tree mode rapid-pvst
+!
+interface GigabitEthernet0/1
+ description Uplink -> GY-SW1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+!
+interface range FastEthernet0/1 - 12
+ description Raktari PC-k, cimkenyomtato
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface range FastEthernet0/13 - 16
+ description Iroda
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface range FastEthernet0/17 - 23
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+interface FastEthernet0/24
+ description -> GY-SW2 (FastEthernet, tartalek ut)
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Nem hasznalt
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+interface Vlan99
+ ip address 10.2.99.13 255.255.255.0
+ no shutdown
+ip default-gateway 10.2.99.1
+!
+ip access-list standard SSH-ADMIN
+ permit 10.1.30.0 0.0.0.255
+ permit 10.2.99.0 0.0.0.255
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line console 0
+ logging synchronous
+ login local
+line vty 0 15
+ access-class SSH-ADMIN in
+ transport input ssh
+ login local
+!
+end
+write memory
